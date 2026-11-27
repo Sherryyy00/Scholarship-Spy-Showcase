@@ -55,7 +55,7 @@ I tuned every setting on 28 labelled queries, then tested it on **16 held-out qu
 | + abbreviations ("AI", "CS") and stemming | 0.938 | 100% |
 | **+ typo tolerance (character n-grams, final)** | **0.938** | **100%** |
 
-The right scholarship comes first 94% of the time. A higher typo weight scored perfectly on the tuning queries but no better on held-out ones, so I rejected it as overfitting. A test fails the build if quality drops.
+On unseen queries the right scholarship is always in the top 3. A higher typo weight scored perfectly on the tuning queries but no better on held-out ones, so I rejected it as overfitting. A test fails the build if quality drops.
 
 **Honest limits:** the curated test set is small, and word matching can't link ideas that share no words ("climate" and "solar"). The next step is a sentence-embedding model blended with TF-IDF, kept only if it beats the held-out score.
 
@@ -76,7 +76,7 @@ Python · Django 5.2 · scikit-learn · PostgreSQL · Gunicorn · WhiteNoise · 
 
 ## Where it started
 
-This began as a university project that loaded a huge GloVe file on every request, then ignored it and showed the first 20 scholarships. In 2026 I rebuilt it end to end: new scrapers, a recommender I can measure, eligibility rules, a tracker, a security review and a live deployment.
+This began as an older project of mine that loaded a huge GloVe file on every request, then ignored it and showed the first 20 scholarships. In 2026 I rebuilt it end to end: new scrapers, a recommender I can measure, eligibility rules, a tracker, a security review and a live deployment.
 
 ---
 

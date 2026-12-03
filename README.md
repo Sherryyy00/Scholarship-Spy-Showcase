@@ -2,13 +2,13 @@
 
 **Find scholarships that fit you.** Scholarship Spy collects scholarships from official sources every night and ranks them against your own personal statement or CV.
 
-### 👉 [Try it live: scholarship-spy.onrender.com](https://scholarship-spy.onrender.com)
+### 👉 [Try it live: scholarshipspy.com](https://scholarshipspy.com)
 
 ![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.13-3776AB)
 ![Django](https://img.shields.io/badge/Django-5.2-0C4B33)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-TF--IDF-F7931E)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1)
-![Tests](https://img.shields.io/badge/tests-210%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-268%20passing-brightgreen)
 
 <p align="center"><img src="screenshots/home.jpg" alt="Scholarship Spy home page" width="90%"></p>
 
@@ -20,7 +20,8 @@
 
 - **Personalised matches.** Write a personal statement or upload a PDF or Word CV. Results are ranked by relevance, and each one shows the words that explain why it matched.
 - **Eligibility checks.** Each match is checked against your nationality, degree level and grades, so you don't waste time on scholarships you can't apply for.
-- **Live data.** Scrapers collect official programmes every night, including all ~190 Erasmus Mundus Joint Masters.
+- **Live data.** Scrapers collect official programmes every night, including all ~190 Erasmus Mundus Joint Masters, each with its real partner universities and countries from the EU's project records.
+- **Erasmus Mundus guide.** One page explaining the scholarship (€1,400 a month for up to 24 months), who can apply, how to apply, and every programme grouped by subject.
 - **Deadlines and tracker.** Save scholarships to a board (Interested → Applied → Result) and get email reminders 14 and 3 days before they close.
 
 ## Screenshots
@@ -38,11 +39,13 @@
 ```mermaid
 flowchart LR
     A[Official sources<br/>Erasmus Mundus, Chevening,<br/>Commonwealth, DAAD] -->|nightly polite scrapers<br/>robots.txt, rate limits| B[(PostgreSQL<br/>Neon)]
+    P[EU project records<br/>partner universities] -->|per-programme JSON| B
     B --> C[TF-IDF index<br/>words + character n-grams]
     U[Your statement<br/>or CV] -->|contact details stripped,<br/>file never stored| C
     C --> D[Eligibility rules<br/>nationality, degree, grades]
     D --> E[Ranked matches<br/>with reasons]
-    B --> F[Deadline parser] --> G[Email reminders]
+    B --> F[Deadline parser] --> G[Email reminders<br/>via HTTPS API]
+    B --> S[SEO pages<br/>sitemap, schema.org, llms.txt]
 ```
 
 ## The recommender, measured
@@ -66,17 +69,28 @@ On unseen queries the right scholarship is always in the top 3. A higher typo we
 | **Security** | Strict Content-Security-Policy with no inline JavaScript, login lockout after 5 failed attempts, one-time password reset links, rate limits using the real visitor IP behind the proxy |
 | **Privacy** | CVs read in memory and never stored, photos re-encoded to strip GPS data, users can delete all their data |
 | **Checks** | `manage.py check --deploy`, `pip-audit` and `bandit` all clean |
-| **Testing** | 210 automated tests on GitHub Actions, plus a daily scraper health check |
+| **Testing** | 268 automated tests on GitHub Actions, plus a daily scraper health check |
 | **Scheduling** | Daily jobs run at most once a day, even with several servers, and catch up if the site was asleep |
-| **Hosting** | Render + Neon Postgres + Cloudinary, all on free tiers (£0 a month) |
+| **Data quality** | Subject labels from every source mapped to one clean list. If an upstream site is down, the last good data is kept instead of being wiped |
+| **Email** | Sent over Resend's HTTPS API from my own domain, because Render's free plan blocks SMTP ports |
+| **Hosting** | Render + Neon Postgres + Cloudinary on free tiers, and a custom domain through Cloudflare (about $11 a year in total) |
+
+## Search and AI visibility
+
+Built so Google and AI assistants can read the site and quote it accurately:
+
+- `sitemap.xml`, `robots.txt` and an `llms.txt` that describes the site in plain language
+- schema.org data on every page: programmes, breadcrumbs, FAQs and site search
+- readable URLs with 301 redirects from old ones, a canonical domain, and social share cards
+- subject pages whose intros and FAQs are written from the live data, so they stay accurate as listings change. Pages with too few programmes are kept out of Google's index
 
 ## Tech stack
 
-Python · Django 5.2 · scikit-learn · PostgreSQL · Gunicorn · WhiteNoise · Bootstrap · GitHub Actions · Render
+Python · Django 5.2 · scikit-learn · PostgreSQL · Gunicorn · WhiteNoise · Bootstrap · GitHub Actions · Render · Cloudflare · Resend
 
 ## Where it started
 
-This began as an older project of mine that loaded a huge GloVe file on every request, then ignored it and showed the first 20 scholarships. In 2026 I rebuilt it end to end: new scrapers, a recommender I can measure, eligibility rules, a tracker, a security review and a live deployment.
+This began as an older project of mine that loaded a huge GloVe file on every request, then ignored it and showed the first 20 scholarships. In 2026 I rebuilt it end to end: new scrapers, a recommender I can measure, eligibility rules, a tracker, a security review, a live deployment on its own domain, and search optimisation.
 
 ---
 

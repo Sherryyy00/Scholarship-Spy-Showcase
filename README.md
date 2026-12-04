@@ -31,6 +31,8 @@
 | ![Recommendations](screenshots/recommendations.jpg) | ![Tracker](screenshots/tracker.jpg) |
 | **Browse and filter** | **Destinations from live data** |
 | ![Browse](screenshots/browse.jpg) | ![Destinations](screenshots/destinations.jpg) |
+| **Erasmus Mundus guide, all 189 programmes by subject** | **Programme page with its real partner universities** |
+| ![Erasmus Mundus guide](screenshots/erasmus-guide.jpg) | ![Programme page](screenshots/programme.jpg) |
 
 <p align="center"><img src="screenshots/mobile.jpg" alt="Mobile view" width="260"></p>
 
